@@ -65,12 +65,14 @@ racing to wire that pipeline into the live API before demo day.
 As a result, the web dashboard shown at I-New Gen Award ran on
 [`api/Notebook/04_mock_prediction.ipynb`](api/Notebook/04_mock_prediction.ipynb), a
 statistics-driven simulator (random walk seeded from each station's real historical mean/trend,
-with physical-range clamping) that stood in for the live model endpoint. The judges and
-audience saw a fully working end-to-end system — satellite data to dashboard — while the
-trained models themselves were validated separately and are documented with full metrics above.
+with physical-range clamping) that stood in for the live model endpoint, while the trained
+models themselves were validated separately and are documented with full metrics above.
 
-**Next step**: point `api/outputs/forecasts/*.csv` at live ARIMA/SVM inference instead of the
-simulator — the models and evaluation are already done, this is an integration task.
+**Update**: the integration is done. [`api/Notebook/05_real_forecast.py`](api/Notebook/05_real_forecast.py)
+now fits the per-station ARIMA (secchi, TSI) and SVM (chlorophyll-a) models and writes their
+real forecasts to `api/outputs/forecasts/*.csv` — the same file the API and dashboard already
+read, so no other code changed. Turbidity, salinity, DO, and pH still use the statistical
+simulator, since no dedicated model was trained for those four.
 
 ---
 
