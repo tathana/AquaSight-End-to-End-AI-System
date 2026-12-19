@@ -11,7 +11,7 @@ monitoring in underserved river systems.
 ## Use Case
 - Environmental monitoring for early detection of water quality degradation
 - Supports decision-making for agencies or communities
-- Automated alerting via LINE chatbot for real-time updates
+- On-demand water quality lookup, history, and AI Q&A via a LINE chatbot
 
 ## System Architecture
 Raw Data → Preprocessing → Feature Engineering → ML Models → API → LINE Bot / Web Dashboard
@@ -24,15 +24,32 @@ Raw Data → Preprocessing → Feature Engineering → ML Models → API → LIN
 |---|---|
 | `model/` | ML experiments — ARIMA, SVM, LSTM training notebooks and evaluation results |
 | `api/` | Data pipeline (raw → cleaned → prepared) + FastAPI backend serving forecasts |
-| `chatbot/` | LINE Messaging API integration for delivering alerts |
+| `chatbot/` | LINE bot (n8n workflow) + the Google Earth Engine computation service it calls (`main.py` — named for its folder, but it's the GEE satellite-data API, not bot logic) |
 | `web/` | Next.js dashboard for visualization |
 
 ## Key Features
 - Multi-station water-quality time series pipeline (raw → cleaned → prepared)
 - Statistical analysis & visualization outputs (figures, stats json)
 - Forecasting pipeline with REST API for prediction serving
-- Automated notification system via LINE chatbot
+- A menu-driven LINE bot (see below) for querying water quality on demand
 - Interactive web dashboard for monitoring and insights
+
+---
+
+## 💬 LINE Bot
+
+Built as an n8n workflow (`chatbot/workflow.json`), menu-driven via LINE Quick Reply buttons:
+
+- **Water quality lookup** — pick a station and year, get a report checked against **8
+  use-case standards** (drinking water, agriculture, fish/shrimp farming, industry,
+  recreation, ecosystem conservation, wastewater reuse) with pass/fail (🟢/🔴) per parameter
+- **Monthly / yearly history** across 2020–2026, and satellite map images per station/year
+  (proxied from the Earth Engine service)
+- **Forecast lookup** — pulls from the trained-model forecast API
+- **Free-form AI chat** (`AI <question>`) — routed to Gemini 2.5 Flash for open-ended questions
+- **Standards & about menus** — static reference info and project attribution
+
+---
 
 ---
 

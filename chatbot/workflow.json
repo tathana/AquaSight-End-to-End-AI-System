@@ -1,67 +1,1773 @@
 {
-  "name": "AquaSight LINE Bot - Echo (Webhook → Reply API)",
+  "name": "AquaSight LINE Bot",
   "nodes": [
     {
       "parameters": {
-        "path": "line-bot",
         "httpMethod": "POST",
-        "responseMode": "onReceived",
-        "options": {
-          "responseCode": 200,
-          "responseData": "OK"
-        }
+        "path": "aqua-sight-webhook",
+        "options": {}
       },
-      "id": "Webhook_Trigger",
+      "id": "bae3dad7-2f76-463d-bad0-20e74e4e6dda",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
-      "position": [280, 300]
+      "position": [
+        -2544,
+        352
+      ],
+      "webhookId": "aqua-sight-webhook"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "station",
+              "value": "={{ $json.body.events[0].message.text.split(' ')[1] }}"
+            },
+            {
+              "name": "replyToken",
+              "value": "={{ $json.body.events[0].replyToken }}"
+            },
+            {
+              "name": "userId",
+              "value": "={{ $json.body.events[0].source.userId }}"
+            },
+            {
+              "name": "year",
+              "value": "={{ $json.body.events[0].message.text.split(' ')[2] || '2024' }}"
+            },
+            {
+              "name": "layer",
+              "value": "chl_a"
+            },
+            {
+              "name": "reportType",
+              "value": "={{ $json.body.events[0].message.text.split(' ')[0] }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": false
+        }
+      },
+      "id": "c09638bf-8152-4609-9145-a2a9903c0d92",
+      "name": "Set Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://aqua-sight-api.onrender.com/summary_year",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "station",
+              "value": "={{ $json.station }}"
+            },
+            {
+              "name": "year",
+              "value": "={{ $json.year }}"
+            },
+            {
+              "name": "ac",
+              "value": "full"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "7b9ed21d-a6a4-4e42-b6be-58d96134fdf5",
+      "name": "Get Summary Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        -576,
+        672
+      ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.line.me/v2/bot/message/reply",
-        "responseFormat": "json",
-        "sendHeaders": true,
-        "headerParametersUi": {
-          "parameter": [
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": {{ $json.textMessageString }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "cbc49d4b-e396-4b43-856c-aa88d9f0b32d",
+      "name": "Reply with Text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        -240,
+        576
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $('Webhook').item.json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"👋 กรุณาเลือกสถานีที่ต้องการดูข้อมูล {{ $('Webhook').item.json.body.events[0].message.text.trim() }} ครับ:\",\n      \"quickReply\": {\n        \"items\": [\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"CP01\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} CP01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"LS01\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} LS01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"LS03\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} LS03\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"TP01\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} TP01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"TP04\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} TP04\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"TP11\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} TP11\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"PN01\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} PN01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"SK01\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} SK01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"SK06\", \"text\": \"{{ $('Webhook').item.json.body.events[0].message.text.trim() }} SK06\" } }\n        ]\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "508ef493-7007-4583-9d29-33b5126ae088",
+      "name": "Send Menu (Quick Reply)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        -16,
+        320
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
             {
-              "name": "Content-Type",
-              "value": "application/json"
+              "id": "3bd6f9ec-6e81-4ab0-9f8d-a1aa96dc45c6",
+              "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+              "rightValue": "^ดูแผนที่\\s+(CP01|LS01|LS03|TP01|TP04|TP11|PN01|SK01|SK06)\\s+(2020|2021|2022|2023|2024|2025|2026)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1360,
+        1088
+      ],
+      "id": "36e2c560-d5e6-49e1-85c7-a3e66b65e3f6",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dd77ca69-ab39-451e-8202-070dcdfcca2a",
+              "name": "stationForMap",
+              "value": "={{ $json.body.events[0].message.text.split(' ')[1] }}",
+              "type": "string"
             },
             {
-              "name": "Authorization",
-              "value": "Bearer YOUR_CHANNEL_ACCESS_TOKEN"
+              "id": "ce7c0116-dce4-4d61-8617-80c8c7828d3b",
+              "name": "userId",
+              "value": "={{ $json.body.events[0].source.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "1afde2d6-6bf4-421f-af3e-cb91218a44f1",
+              "name": "yearForMap",
+              "value": "={{ $json.body.events[0].message.text.split(' ')[2] }}",
+              "type": "string"
             }
           ]
         },
-        "jsonParameters": true,
-        "options": {},
-        "bodyParametersJson": "={{ JSON.stringify({ replyToken: $json.body.events[0].replyToken, messages: [ { type: 'text', text: ($json.body.events[0].message && $json.body.events[0].message.text) ? $json.body.events[0].message.text : 'ขอบคุณที่ทักมานะครับ 👋' } ] }) }}"
+        "options": {}
       },
-      "id": "HTTP_Reply",
-      "name": "Reply to LINE",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1056,
+        688
+      ],
+      "id": "c34191dd-0383-4be0-a513-84860e979848",
+      "name": "Extract Station for Map"
+    },
+    {
+      "parameters": {
+        "url": "https://aqua-sight-api.onrender.com/map_png_proxy",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "station",
+              "value": "={{ $json.stationForMap }}"
+            },
+            {
+              "name": "year",
+              "value": "={{ $json.yearForMap }}"
+            },
+            {
+              "name": "layer",
+              "value": "chl_a"
+            },
+            {
+              "name": "ac",
+              "value": "full"
+            },
+            {
+              "name": "cloud_perc",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [640, 300]
+      "position": [
+        -768,
+        592
+      ],
+      "id": "4b7cf136-0640-406e-9753-40368c36b511",
+      "name": "Get Image PNG (Map)",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $items('Extract Station for Map').first().json.userId }}\",\n  \"messages\": [\n    {\n      \"type\": \"image\",\n      \"originalContentUrl\": \"{{ $items('Get Image PNG (Map)').first().json.data }}\",\n      \"previewImageUrl\": \"{{ $items('Get Image PNG (Map)').first().json.data }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        512
+      ],
+      "id": "f4b67419-c0ef-46cb-adf4-cdf3501d8fd2",
+      "name": "Push Map Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "486f3ac1-7fd2-4e15-8bbe-9fdb86c3686b",
+              "name": "station",
+              "value": "={{ $json.body.events[0].message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "1a8baca4-d5d9-4c6b-83f9-5f222bc8c1b4",
+              "name": "replyToken",
+              "value": "={{ $json.body.events[0].replyToken }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -496,
+        1120
+      ],
+      "id": "a43e9a7a-3d5d-49b4-a97d-bee83fe7de3c",
+      "name": "Set Station for Year Ask"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"คุณเลือกสถานี {{ $json.station }}. กรุณาเลือกปีที่ต้องการครับ:\",\n      \"quickReply\": {\n        \"items\": [\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"2026\", \"text\": \"{{ $json.station }} 2026\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"2025\", \"text\": \"{{ $json.station }} 2025\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"2024\", \"text\": \"{{ $json.station }} 2024\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"2023\", \"text\": \"{{ $json.station }} 2023\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"2022\", \"text\": \"{{ $json.station }} 2022\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"2021\", \"text\": \"{{ $json.station }} 2021\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"2020\", \"text\": \"{{ $json.station }} 2020\" } }\n        ]\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -304,
+        1120
+      ],
+      "id": "38f6247e-6208-41ba-be4d-363c09dd7efb",
+      "name": "HTTP Request (Ask for Year)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3bd6f9ec-6e81-4ab0-9f8d-a1aa96dc45c6",
+              "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+              "rightValue": "^(Summary|Monthly|Forecast)\\s+(CP01|LS01|LS03|TP01|TP04|TP11|PN01|SK01|SK06)\\s+(\\d{4})$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1072,
+        1040
+      ],
+      "id": "294a0bc9-cfb7-48ca-bfd3-6fbfef0519d2",
+      "name": "Is it Station + Year?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3bd6f9ec-6e81-4ab0-9f8d-a1aa96dc45c6",
+              "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+              "rightValue": "^(Summary|Monthly|Forecast)\\s+(CP01|LS01|LS03|TP01|TP04|TP11|PN01|SK01|SK06)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -912,
+        1104
+      ],
+      "id": "e1223964-e571-4dd7-a501-fba4c88a3867",
+      "name": "Is it Station Only?"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "หน้าแรก",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a9b86054-703d-4c43-91de-6cfded0507a1"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4fe24745-8df3-470c-8b8d-1f9af60999ef",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "^(ตรวจสอบคุณภาพน้ำ|เลือกสถานี)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "060caf7f-cd16-4013-a133-9e8516ccc8b5",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "คุยกับ AI",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1b4c0e84-f6db-47ae-a04a-52d4f587b74f",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "ดูข้อมูลย้อนหลัง",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "69c08aa4-5c09-417e-9877-8210d4c2509c",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "เกณฑ์คุณภาพน้ำ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fe1d15e4-94c5-49f4-8b85-f0a30edb5bf9",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "เกี่ยวกับ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "591c1837-8c7d-4152-9587-5bb85b407f40",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": ".*",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "283f6503-bb48-45d1-91af-f37e62892386",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "Summary",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "474cd43f-34f9-4129-bba7-a895c0686c3b",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "Monthly",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "29ee4f57-9897-4d3a-a0b2-f62839a303ac",
+                    "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+                    "rightValue": "Forecast",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1840,
+        448
+      ],
+      "id": "c9b37b70-ae8b-444f-b5a3-219744316a36",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"👋 สวัสดีครับ Aqua Sight Bot ยินดีต้อนรับครับ!\\n\\nคุณสามารถเลือกเมนูต่างๆ เพื่อดูข้อมูลได้เลยครับ:\\n \\n  🔮การพยากรณ์เชิงลึก 🔮\\n https://aquasight-web.vercel.app/\\n\\n💧 ตรวจสอบคุณภาพน้ำ\\n(ดูค่า TSI, pH, DO ตามสถานีและปี)\\n\\n🤖 คุยกับบอท AI\\n(สามารถคุยหรือสอบถามคำถามอื่นๆกับ AI ได้)\\n\\n📊 ดูข้อมูลย้อนหลัง\\n(ดูแนวโน้มคุณภาพน้ำหลายปี)\\n\\n🧭 เกณฑ์คุณภาพน้ำ\\n(ดูเกณฑ์มาตรฐานคุณภาพน้ำ)\\n\\nℹ️ เกี่ยวกับบอท\\n(ข้อมูลผู้พัฒนาและวัตถุประสงค์)\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1616,
+        272
+      ],
+      "id": "6d086c5a-acfc-4050-9651-5a62cdce29c4",
+      "name": "Reply - Home",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"📊 ดูข้อมูลย้อนหลัง (2020-2026)\\n\\nกรุณาเลือกสถานีที่ต้องการดูแนวโน้มครับ:\",\n      \"quickReply\": {\n        \"items\": [\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"CP01\", \"text\": \"ประวัติ CP01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"LS01\", \"text\": \"ประวัติ LS01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"LS03\", \"text\": \"ประวัติ LS03\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"TP01\", \"text\": \"ประวัติ TP01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"TP04\", \"text\": \"ประวัติ TP04\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"PN01\", \"text\": \"ประวัติ PN01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"SK01\", \"text\": \"ประวัติ SK01\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"SK06\", \"text\": \"ประวัติ SK06\" } }\n        ]\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1568,
+        528
+      ],
+      "id": "89d435e9-e2df-4f56-84e3-408f2e0f38c9",
+      "name": "Reply - History",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": {{ JSON.stringify(\"🧭 เกณฑ์คุณภาพน้ำ (Water Quality Criteria)\\n(TSI / Chl-a / Salinity / Secchi / pH / Turbidity / DO)\\n\\n🧊 น้ำดื่ม / อุปโภคบริโภค\\n• TSI: < 40 (ดีมาก)\\n• Chl-a: < 5 µg/L\\n• Salinity: < 0.5 ppt\\n• Secchi: > 2.0 m\\n• pH: 6.5 – 8.5\\n• Turbidity: < 5 NTU\\n• DO: > 6 mg/L\\n\\n🪴 การเกษตร (ทำสวน)\\n• TSI: < 50\\n• Chl-a: < 15 µg/L\\n• Salinity: < 2.0 ppt\\n• Secchi: > 1.0 m\\n• pH: 6.0 – 8.5\\n• Turbidity: < 10 NTU\\n• DO: > 5 mg/L\\n\\n🐠 การเพาะเลี้ยงสัตว์น้ำ (ปลา)\\n• TSI: 40 – 60\\n• Chl-a: < 20 µg/L\\n• Salinity: 1.0 – 15.0 ppt\\n• Secchi: 0.5 – 1.5 m\\n• pH: 6.5 – 8.5\\n• Turbidity: 10 – 50 NTU\\n• DO: > 5 mg/L\\n\\n🦐 การเลี้ยงกุ้ง\\n• TSI: 40 – 55\\n• Chl-a: < 15 µg/L\\n• Salinity: 10.0 – 30.0 ppt\\n• Secchi: 0.6 – 1.2 m\\n• pH: 7.5 – 8.5\\n• Turbidity: 20 – 40 NTU\\n• DO: > 5 mg/L\\n\\n🏭 อุตสาหกรรม\\n• TSI: < 45\\n• Chl-a: < 10 µg/L\\n• Salinity: < 1.0 ppt\\n• Secchi: > 1.5 m\\n• pH: 6.5 – 8.5\\n• Turbidity: < 10 NTU\\n• DO: > 4 mg/L\\n\\n🏖️ นันทนาการ / ท่องเที่ยว\\n• TSI: < 50\\n• Chl-a: < 10 µg/L\\n• Salinity: < 35.0 ppt\\n• Secchi: > 1.0 m\\n• pH: 6.5 – 8.5\\n• Turbidity: < 25 NTU\\n• DO: > 5 mg/L\\n\\n🪶 ระบบนิเวศ / อนุรักษ์\\n• TSI: < 50\\n• Chl-a: < 15 µg/L\\n• Salinity: ตามธรรมชาติ\\n• Secchi: > 0.8 m\\n• pH: 6.5 – 8.5\\n• Turbidity: < 25 NTU\\n• DO: > 5 mg/L\\n\\n🚰 น้ำบำบัด / นำกลับใช้ (Reuse)\\n• TSI: < 60\\n• Chl-a: < 25 µg/L\\n• Salinity: < 2.0 ppt\\n• Secchi: > 0.5 m\\n• pH: 6.0 – 9.0\\n• Turbidity: < 30 NTU\\n• DO: > 2 mg/L\") }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1360,
+        768
+      ],
+      "id": "fc95b710-3c0e-417d-9382-4662466cf806",
+      "name": "Reply - Standards",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": {{ JSON.stringify(\"🤖 ชื่อ: n8n Aqua Sight\\n🎯 จุดประสงค์: ช่วยตรวจสอบคุณภาพน้ำและแสดงแผนที่ดาวเทียมของสถานีต่าง ๆ ผ่าน LINE\\n📡 แหล่งข้อมูล: เชื่อมต่อกับ Aqua Sight API จากฐานข้อมูล\\n👨‍💻 พัฒนาโดย: ทีม Aqua Sight / คณะอาจารย์และนักศึกษา มหาวิทยาลัยวลัยลักษณ์\\n📅 เวอร์ชัน: v1.0\\n➕เพิ่มเติม: \\nhttps://soy-coast-469612-d5.projects.earthengine.app/view/aqua-sight\\n https://aquasight-web.vercel.app/\") }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1392,
+        912
+      ],
+      "id": "76137bc8-6879-45dd-8aef-b810ed8bb213",
+      "name": "Reply - About",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a93bb8ea-0076-4c19-89f4-499fdf8fee3c",
+              "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+              "rightValue": "หน้าแรก",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2368,
+        352
+      ],
+      "id": "f6c58350-d299-4a96-a942-716444ece444",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e56b2b24-e8f6-4b9b-b32a-61dd8f1de7e1",
+              "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+              "rightValue": "^AI (.*)",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2208,
+        448
+      ],
+      "id": "f940094a-cb7d-4332-8a7a-f54c50571ac1",
+      "name": "Is it AI Question?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0247d7e-7cdf-488f-8062-6a4fe31fb4be",
+              "name": "replyToken",
+              "value": "={{ $json.body.events[0].replyToken }}",
+              "type": "string"
+            },
+            {
+              "id": "7f461d80-cbdb-4ddd-b8cc-10f8cf935053",
+              "name": "prompt",
+              "value": "={{ $json.body.events[0].message.text.match(/^AI (.*)/s)[1] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2064,
+        208
+      ],
+      "id": "e6e375fb-1ed4-4721-a2c4-52c2b7d94b9a",
+      "name": "Set AI Prompt"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=`คุณคือผู้ช่วย AI ที่เป็นประโยชน์ จงตอบคำถามนี้: {{ $json.prompt }}`"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1904,
+        80
+      ],
+      "id": "aa234a64-08cf-498e-9ad0-d3c95aa32210",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "neK8HgvXWC2K5bQn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"🤖 เข้าสู่โหมด AI ครับ\\n\\nกรุณาพิมพ์คำถามโดยขึ้นต้นด้วย 'AI ' (พิมพ์ AI แล้วเว้นวรรค 1 ครั้ง) นะครับ\\n\\nตัวอย่าง:\\nAI ประเทศไทยมีกี่จังหวัด?\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1264,
+        320
+      ],
+      "id": "6642bfd2-118b-42f0-8014-bbd01e47beee",
+      "name": "Reply - AI (Instruction)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $items('Set AI Prompt').first().json.replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": {{ JSON.stringify($json.content.parts[0].text) }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1552,
+        96
+      ],
+      "id": "9147db25-9322-483e-98b5-db6a4cd902f1",
+      "name": "Reply with AI",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2f4dcb06-79c5-4034-9661-2c5c5eeeb62b",
+              "leftValue": "={{ $json.body.events[0].message.text.trim() }}",
+              "rightValue": "^ประวัติ (CP01|LS01|LS03|TP01|TP04|PN01|SK01|SK06)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2096,
+        576
+      ],
+      "id": "5c49b9be-784d-4e8e-ab9c-7ca12d262b9a",
+      "name": "Is it History Request?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "90dac58b-e48a-4091-8ddd-e3494ae4bd4f",
+              "name": "replyToken",
+              "value": "={{ $json.body.events[0].replyToken }}",
+              "type": "string"
+            },
+            {
+              "id": "be100077-0bc2-4184-9413-9e3743b706fc",
+              "name": "station",
+              "value": "={{ $json.body.events[0].message.text.split(' ')[1] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2560,
+        800
+      ],
+      "id": "75d7b7c1-c1ba-47ba-845b-a32fb7d26df1",
+      "name": "Set History Vars"
+    },
+    {
+      "parameters": {
+        "jsCode": "const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026]; // เพิ่ม 2026 ตรงนี้\nconst station = $json.station;\nconst replyToken = $json.replyToken;\n\n// สร้าง 7 items เพื่อให้โหนดถัดไปทำงาน 7 ครั้ง (ตามจำนวนปี)\nreturn years.map(year => {\n  return {\n    json: {\n      station: station,\n      year: year,\n      replyToken: replyToken \n    }\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2400,
+        800
+      ],
+      "id": "e8353296-4c92-41c8-b81c-d2548607722a",
+      "name": "Create Year Items"
+    },
+    {
+      "parameters": {
+        "url": "https://aqua-sight-api.onrender.com/summary_year",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "station",
+              "value": "={{ $json.station }}"
+            },
+            {
+              "name": "year",
+              "value": "={{ $json.year }}"
+            },
+            {
+              "name": "ac",
+              "value": "full"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2224,
+        800
+      ],
+      "id": "28ac1cf9-a48b-4bb8-8d92-9ed96be2144b",
+      "name": "Get History Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// $items() จะดึง \"ผลลัพธ์\" (Output) 6 รายการจากโหนดก่อนหน้า\nconst outputs = $items(); \n\n// $items('Create Year Items') จะดึง \"ผลลัพธ์\" 6 รายการจากโหนดสร้างปี (ซึ่งเป็น \"ข้อมูลนำเข้า\" (Input) ของโหนดที่แล้ว)\nconst inputs = $items('Create Year Items');\n\n// ดึง station และ replyToken จากโหนด Set History Vars\nconst station = $items('Set History Vars')[0].json.station;\nconst replyToken = $items('Set History Vars')[0].json.replyToken;\n\n// บรรทัดที่ 9: แก้ไขช่วงปีในตัวแปร msg\nlet msg = `📊 แนวโน้มคุณภาพน้ำ (สถานี ${station})\\n(2020-2026)\\n`; \n\n// ... โค้ดส่วน Loop สำหรับดึงข้อมูล TSI, Chl-a ฯลฯ ให้คงไว้ตามเดิม\n\n// วน Loop 6 ครั้ง โดยอิงจาก \"ข้อมูลนำเข้า\" (inputs)\nfor (let i = 0; i < inputs.length; i++) {\n\n  const input = inputs[i].json; // นี่คือ { station: '...', year: '...', replyToken: '...' }\n  const output = outputs[i].json; // นี่คือ { station: '...', year: '...', mean: {...} } (หรือ error)\n\n  // ดึง \"ปี\" มาจาก input เพื่อความแน่นอน\n  msg += `\\n--- ปี ${input.year} ---\\n`;\n\n  // ตรวจสอบว่า \"ผลลัพธ์\" (output) มีข้อมูล mean ที่ถูกต้องหรือไม่\n  if (output.mean) {\n    const summary = output.mean;\n    msg += `• TSI: ${summary.tsi ? summary.tsi.toFixed(2) : 'N/A'}\\n`;\n    msg += `• Chl-a: ${summary.chl_a ? summary.chl_a.toFixed(2) : 'N/A'} µg/L\\n`;\n    // แก้เป็นชื่อตัวแปรที่มี _idx\nmsg += `• Salinity: ${summary.salinity_idx ? summary.salinity_idx.toFixed(2) : 'N/A'} ppt\\n`;\n    msg += `• Secchi (m): ${summary.secchi_m ? summary.secchi_m.toFixed(2) : 'N/A'}\\n`;\n    msg += `• pH: ${summary.pH ? summary.pH.toFixed(2) : 'N/A'}\\n`;\n    msg += `• Turbidity: ${summary.turbidity ? summary.turbidity.toFixed(2) : 'N/A'}\\n`;\n    msg += `• DO (mg/L): ${summary.do_mgL ? summary.do_mgL.toFixed(2) : 'N/A'}\\n`;\n  } else {\n    // ถ้า output.mean ไม่มีอยู่จริง (เช่น API ล่ม หรือไม่มีข้อมูล)\n    msg += `• (ไม่พบข้อมูล)\\n`;\n  }\n}\n\nreturn {\n  json: {\n    replyToken: replyToken,\n    textMessageString: msg \n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2064,
+        800
+      ],
+      "id": "2a5365b9-ec69-47f8-a247-aa211232be78",
+      "name": "Format History Message"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": {{ JSON.stringify($json.textMessageString) }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1856,
+        800
+      ],
+      "id": "c41281f9-cd4d-49d4-8a1e-580d683af277",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  \"replyToken\": $('Webhook').item.json.body.events[0].replyToken,\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"📊 กรุณาเลือกประเภทรายงานที่ต้องการตรวจสอบครับ:\",\n      \"quickReply\": {\n        \"items\": [\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"📊 สรุปรายปี\", \"text\": \"Summary\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"📅 ข้อมูลรายเดือน\", \"text\": \"Monthly\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"🔮 พยากรณ์คุณภาพน้ำ\", \"text\": \"Forecast\" } }\n        ]\n      }\n    }\n  ]\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1408,
+        448
+      ],
+      "id": "09725579-8727-4b9e-b431-6ba1ba51914f",
+      "name": "Ask Report Type",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.replyToken }}\",\n  \"messages\": {{ JSON.stringify($json.messagesArray.map(text => ({ type: \"text\", text: text }))) }}\n}",
+        "options": {}
+      },
+      "id": "e5f97932-e237-4664-a663-f92ce4f1d605",
+      "name": "Reply with Monthly Text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        -224,
+        720
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const summaryData = $items('Get Summary Data')[0].json;\nconst s = summaryData.mean; \nconst station = summaryData.station;\nconst year = summaryData.year;\n\n// ฟังก์ชันตรวจสอบเกณฑ์ (Icon นำหน้า + จัดช่องว่างให้ตรงกัน)\nconst v = (val, min, max, type, label, unit = '') => {\n  if (val === null || val === undefined) return `⚪ ${label.padEnd(7, ' ')}: N/A`;\n  \n  let passed = false;\n  if (type === 'max') passed = val <= max;\n  else if (type === 'min') passed = val >= min;\n  else if (type === 'range') passed = val >= min && val <= max;\n  \n  const icon = passed ? '🟢' : '🔴';\n  // รูปแบบ: [Icon] [ชื่อพารามิเตอร์]: [ค่าตัวเลข] [หน่วย]\n  return `${icon} ${label.padEnd(7, ' ')}: ${val.toFixed(2).padStart(6, ' ')} ${unit}`;\n};\n\nlet msg = `📊 รายงานคุณภาพน้ำปี ${year}\\nสถานี: ${station}\\n`;\nmsg += `(🟢ผ่าน | 🔴ไม่ผ่าน)\\n`;\nmsg += `──────────────────\\n`;\n\n// 1. น้ำดื่ม\nmsg += `🧊 น้ำดื่ม / อุปโภคบริโภค\\n`;\nmsg += `${v(s.tsi, 0, 40, 'max', 'TSI')}\\n`;\nmsg += `${v(s.chl_a, 0, 5, 'max', 'Chl-a', 'ug/L')}\\n`;\nmsg += `${v(s.salinity_idx, 0, 0.5, 'max', 'Salt', 'ppt')}\\n`;\nmsg += `${v(s.secchi_m, 2.0, 0, 'min', 'Secchi', 'm')}\\n`;\nmsg += `${v(s.pH, 6.5, 8.5, 'range', 'pH')}\\n`;\nmsg += `${v(s.turbidity, 0, 5, 'max', 'Turb', 'NTU')}\\n`;\nmsg += `${v(s.do_mgL, 6, 0, 'min', 'DO', 'mg/L')}\\n\\n`;\n\n// 2. การเกษตร\nmsg += `🪴 การเกษตร (ทำสวน)\\n`;\nmsg += `${v(s.tsi, 0, 50, 'max', 'TSI')}\\n`;\nmsg += `${v(s.chl_a, 0, 15, 'max', 'Chl-a', 'ug/L')}\\n`;\nmsg += `${v(s.salinity_idx, 0, 2.0, 'max', 'Salt', 'ppt')}\\n`;\nmsg += `${v(s.secchi_m, 1.0, 0, 'min', 'Secchi', 'm')}\\n`;\nmsg += `${v(s.pH, 6.0, 8.5, 'range', 'pH')}\\n`;\nmsg += `${v(s.turbidity, 0, 10, 'max', 'Turb', 'NTU')}\\n`;\nmsg += `${v(s.do_mgL, 5, 0, 'min', 'DO', 'mg/L')}\\n\\n`;\n\n// 3. การเพาะเลี้ยงปลา\nmsg += `🐠 การเพาะเลี้ยงปลา\\n`;\nmsg += `${v(s.tsi, 40, 60, 'range', 'TSI')}\\n`;\nmsg += `${v(s.chl_a, 0, 20, 'max', 'Chl-a', 'ug/L')}\\n`;\nmsg += `${v(s.salinity_idx, 1.0, 15.0, 'range', 'Salt', 'ppt')}\\n`;\nmsg += `${v(s.secchi_m, 0.5, 1.5, 'range', 'Secchi', 'm')}\\n`;\nmsg += `${v(s.pH, 6.5, 8.5, 'range', 'pH')}\\n`;\nmsg += `${v(s.turbidity, 10, 50, 'range', 'Turb', 'NTU')}\\n`;\nmsg += `${v(s.do_mgL, 5, 0, 'min', 'DO', 'mg/L')}\\n\\n`;\n\n// 4. การเลี้ยงกุ้ง\nmsg += `🦐 การเลี้ยงกุ้ง\\n`;\nmsg += `${v(s.tsi, 40, 55, 'range', 'TSI')}\\n`;\nmsg += `${v(s.chl_a, 0, 15, 'max', 'Chl-a', 'ug/L')}\\n`;\nmsg += `${v(s.salinity_idx, 10.0, 30.0, 'range', 'Salt', 'ppt')}\\n`;\nmsg += `${v(s.secchi_m, 0.6, 1.2, 'range', 'Secchi', 'm')}\\n`;\nmsg += `${v(s.pH, 7.5, 8.5, 'range', 'pH')}\\n`;\nmsg += `${v(s.turbidity, 20, 40, 'range', 'Turb', 'NTU')}\\n`;\nmsg += `${v(s.do_mgL, 5, 0, 'min', 'DO', 'mg/L')}\\n\\n`;\n\n// 5. อุตสาหกรรม\nmsg += `🏭 อุตสาหกรรม\\n`;\nmsg += `${v(s.tsi, 0, 45, 'max', 'TSI')}\\n`;\nmsg += `${v(s.chl_a, 0, 10, 'max', 'Chl-a', 'ug/L')}\\n`;\nmsg += `${v(s.salinity_idx, 0, 1.0, 'max', 'Salt', 'ppt')}\\n`;\nmsg += `${v(s.secchi_m, 1.5, 0, 'min', 'Secchi', 'm')}\\n`;\nmsg += `${v(s.pH, 6.5, 8.5, 'range', 'pH')}\\n`;\nmsg += `${v(s.turbidity, 0, 10, 'max', 'Turb', 'NTU')}\\n`;\nmsg += `${v(s.do_mgL, 4, 0, 'min', 'DO', 'mg/L')}\\n\\n`;\n\n// 6. นันทนาการ / ท่องเที่ยว\nmsg += `🏖️ นันทนาการ / ท่องเที่ยว\\n`;\nmsg += `${v(s.tsi, 0, 50, 'max', 'TSI')}\\n`;\nmsg += `${v(s.chl_a, 0, 10, 'max', 'Chl-a', 'ug/L')}\\n`;\nmsg += `${v(s.salinity_idx, 0, 35.0, 'max', 'Salt', 'ppt')}\\n`;\nmsg += `${v(s.secchi_m, 1.0, 0, 'min', 'Secchi', 'm')}\\n`;\nmsg += `${v(s.pH, 6.5, 8.5, 'range', 'pH')}\\n`;\nmsg += `${v(s.turbidity, 0, 25, 'max', 'Turb', 'NTU')}\\n`;\nmsg += `${v(s.do_mgL, 5, 0, 'min', 'DO', 'mg/L')}\\n\\n`;\n\n// 7. ระบบนิเวศ / อนุรักษ์\nmsg += `🪶 ระบบนิเวศ / อนุรักษ์\\n`;\nmsg += `${v(s.tsi, 0, 50, 'max', 'TSI')}\\n`;\nmsg += `${v(s.chl_a, 0, 15, 'max', 'Chl-a', 'ug/L')}\\n`;\nmsg += `${v(s.secchi_m, 0.8, 0, 'min', 'Secchi', 'm')}\\n`;\nmsg += `${v(s.pH, 6.5, 8.5, 'range', 'pH')}\\n`;\nmsg += `${v(s.turbidity, 0, 25, 'max', 'Turb', 'NTU')}\\n`;\nmsg += `${v(s.do_mgL, 5, 0, 'min', 'DO', 'mg/L')}\\n\\n`;\n\n// 8. น้ำบำบัด / นำกลับใช้\nmsg += `🚰 น้ำบำบัด / นำกลับใช้\\n`;\nmsg += `${v(s.tsi, 0, 60, 'max', 'TSI')}\\n`;\nmsg += `${v(s.chl_a, 0, 25, 'max', 'Chl-a', 'ug/L')}\\n`;\nmsg += `${v(s.salinity_idx, 0, 2.0, 'max', 'Salt', 'ppt')}\\n`;\nmsg += `${v(s.secchi_m, 0.5, 0, 'min', 'Secchi', 'm')}\\n`;\nmsg += `${v(s.pH, 6.0, 9.0, 'range', 'pH')}\\n`;\nmsg += `${v(s.turbidity, 0, 30, 'max', 'Turb', 'NTU')}\\n`;\nmsg += `${v(s.do_mgL, 2, 0, 'min', 'DO', 'mg/L')}`;\n\nreturn {\n  json: {\n    replyToken: $items('Set Parameters')[0].json.replyToken,\n    station: station,\n    year: year,\n    textMessageString: JSON.stringify(msg)\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        624
+      ],
+      "id": "d638df56-f6cd-44a4-8174-717cfb8550ee",
+      "name": "Format Summary Message"
+    },
+    {
+      "parameters": {
+        "jsCode": "const originalData = $items('Set Parameters')[0].json;\nconst monthlyData = $items('Get Monthly Data')[0].json.monthly;\nconst station = originalData.station;\nconst year = originalData.year;\n\nconst v = (val, min, max, type, label, unit = '') => {\n  if (val === null || val === undefined) return `⚪ ${label.padEnd(7)}: N/A`;\n  let passed = false;\n  if (type === 'max') passed = val <= max;\n  else if (type === 'min') passed = val >= min;\n  else if (type === 'range') passed = val >= min && val <= max;\n  const icon = passed ? '🟢' : '🔴';\n  return `${icon} ${label.padEnd(7)}: ${val.toFixed(2).padStart(6)} ${unit}`;\n};\n\nlet messagesArray = [];\nlet currentMsg = `🗓️ รายงานรายเดือนปี ${year}\\nสถานี: ${station}\\n(🟢ผ่าน | 🔴ไม่ผ่าน)\\n──────────────────`;\n\nfor (let m = 1; m <= 12; m++) {\n  const getVal = (key) => {\n    const item = monthlyData[key] ? monthlyData[key].find(d => d.month === m) : null;\n    return (item && item.value !== null) ? item.value : null;\n  };\n\n  const s = { tsi: getVal('tsi'), chl_a: getVal('chl_a'), salt: getVal('salinity_idx'), secchi: getVal('secchi_m'), ph: getVal('pH'), turb: getVal('turbidity'), do: getVal('do_mgL') };\n\n  if (Object.values(s).some(val => val !== null)) {\n    let block = `\\n\\n📅 --- เดือนที่ ${m} ---`;\n    \n    // แสดงครบ 8 ด้านตามเกณฑ์ที่คุณกำหนด\n    block += `\\n🧊 น้ำดื่ม:\\n${v(s.tsi,0,40,'max','TSI')}\\n${v(s.chl_a,0,5,'max','Chl-a','ug/L')}\\n${v(s.salt,0,0.5,'max','Salt','ppt')}\\n${v(s.secchi,2,0,'min','Secchi','m')}\\n${v(s.ph,6.5,8.5,'range','pH')}\\n${v(s.turb,0,5,'max','Turb','NTU')}\\n${v(s.do,6,0,'min','DO','mg/L')}`;\n    \n    block += `\\n\\n🪴 การเกษตร:\\n${v(s.tsi,0,50,'max','TSI')}\\n${v(s.chl_a,0,15,'max','Chl-a','ug/L')}\\n${v(s.salt,0,2,'max','Salt','ppt')}\\n${v(s.secchi,1,0,'min','Secchi','m')}\\n${v(s.ph,6,8.5,'range','pH')}\\n${v(s.turb,0,10,'max','Turb','NTU')}\\n${v(s.do,5,0,'min','DO','mg/L')}`;\n    \n    block += `\\n\\n🐠 เลี้ยงปลา:\\n${v(s.tsi,40,60,'range','TSI')}\\n${v(s.chl_a,0,20,'max','Chl-a','ug/L')}\\n${v(s.salt,1,15,'range','Salt','ppt')}\\n${v(s.secchi,0.5,1.5,'range','Secchi','m')}\\n${v(s.ph,6.5,8.5,'range','pH')}\\n${v(s.turb,10,50,'range','Turb','NTU')}\\n${v(s.do,5,0,'min','DO','mg/L')}`;\n\n    block += `\\n\\n🦐 เลี้ยงกุ้ง:\\n${v(s.tsi,40,55,'range','TSI')}\\n${v(s.chl_a,0,15,'max','Chl-a','ug/L')}\\n${v(s.salt,10,30,'range','Salt','ppt')}\\n${v(s.secchi,0.6,1.2,'range','Secchi','m')}\\n${v(s.ph,7.5,8.5,'range','pH')}\\n${v(s.turb,20,40,'range','Turb','NTU')}\\n${v(s.do,5,0,'min','DO','mg/L')}`;\n\n    block += `\\n\\n🏭 อุตสาหกรรม:\\n${v(s.tsi,0,45,'max','TSI')}\\n${v(s.chl_a,0,10,'max','Chl-a','ug/L')}\\n${v(s.salt,0,1,'max','Salt','ppt')}\\n${v(s.secchi,1.5,0,'min','Secchi','m')}\\n${v(s.ph,6.5,8.5,'range','pH')}\\n${v(s.turb,0,10,'max','Turb','NTU')}\\n${v(s.do,4,0,'min','DO','mg/L')}`;\n\n    block += `\\n\\n🏖️ นันทนาการ:\\n${v(s.tsi,0,50,'max','TSI')}\\n${v(s.chl_a,0,10,'max','Chl-a','ug/L')}\\n${v(s.salt,0,35,'max','Salt','ppt')}\\n${v(s.secchi,1,0,'min','Secchi','m')}\\n${v(s.ph,6.5,8.5,'range','pH')}\\n${v(s.turb,0,25,'max','Turb','NTU')}\\n${v(s.do,5,0,'min','DO','mg/L')}`;\n\n    block += `\\n\\n🪶 ระบบนิเวศ:\\n${v(s.tsi,0,50,'max','TSI')}\\n${v(s.chl_a,0,15,'max','Chl-a','ug/L')}\\n${v(s.secchi,0.8,0,'min','Secchi','m')}\\n${v(s.ph,6.5,8.5,'range','pH')}\\n${v(s.turb,0,25,'max','Turb','NTU')}\\n${v(s.do,5,0,'min','DO','mg/L')}`;\n\n    block += `\\n\\n🚰 น้ำบำบัด:\\n${v(s.tsi,0,60,'max','TSI')}\\n${v(s.chl_a,0,25,'max','Chl-a','ug/L')}\\n${v(s.salt,0,2,'max','Salt','ppt')}\\n${v(s.secchi,0.5,0,'min','Secchi','m')}\\n${v(s.ph,6,9,'range','pH')}\\n${v(s.turb,0,30,'max','Turb','NTU')}\\n${v(s.do,2,0,'min','DO','mg/L')}`;\n\n    // ถ้าความยาวรวมกันเกิน 4000 ตัวอักษร ให้ตัดขึ้น Message ใหม่\n    if ((currentMsg.length + block.length) > 4000) {\n      messagesArray.push(currentMsg);\n      currentMsg = `📅 --- เดือนที่ ${m} (ต่อ) ---` + block;\n    } else {\n      currentMsg += block;\n    }\n  }\n}\nmessagesArray.push(currentMsg);\n\nreturn {\n  replyToken: originalData.replyToken,\n  // ส่งออกไปสูงสุด 5 ชุดตามกฎของ LINE\n  messagesArray: messagesArray.slice(0, 5) \n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        768
+      ],
+      "id": "390a11e6-09b8-49ec-a754-7ead48fb2179",
+      "name": "Format Monthly Message"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.reportType }}",
+                    "rightValue": "Summary",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "28de610e-33e1-4d82-8709-16d5292b6ef6"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7d9e0d7c-595e-4b7a-9b23-ab3a68ef8023",
+                    "leftValue": "={{ $json.reportType }}",
+                    "rightValue": "Monthly",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "61af1ce5-6f9e-4b94-8efe-b01158eb5499",
+                    "leftValue": "={{ $json.reportType }}",
+                    "rightValue": "Forecast",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -832,
+        832
+      ],
+      "id": "b42d9fea-f923-406a-a593-5ccbb60ef07e",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "url": "https://aqua-sight-api.onrender.com/timeseries_monthly",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "station",
+              "value": "={{ $json.station }}"
+            },
+            {
+              "name": "year",
+              "value": "={{ $json.year }}"
+            },
+            {
+              "name": "ac",
+              "value": "full"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -608,
+        816
+      ],
+      "id": "0cdd1775-865f-4c71-bf78-44996a848fd2",
+      "name": "Get Monthly Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const forecastData = $items()[0].json; \nconst station = $('Set Parameters').item.json.station; \n\nlet msg = `🔮 ผลการพยากรณ์คุณภาพน้ำ\\n📍 สถานี: ${station}\\n`;\nmsg += `──────────────────\\n`;\n\nif (forecastData.forecast && forecastData.forecast.length > 0) {\n  // ดึงข้อมูลพยากรณ์ของเดือนแรกมาแสดงผล\n  const nextData = forecastData.forecast[0]; \n  \n  msg += `📅 วันที่คาดการณ์: ${nextData.date}\\n`;\n  msg += `📈 คาดการณ์ค่า TSI: ${nextData.tsi.toFixed(2)}\\n`;\n  msg += `🧪 Chlorophyll-a: ${nextData.chlorophyll_a.toFixed(2)} ug/L\\n`;\n  msg += `💧 ค่า DO: ${nextData.do.toFixed(2)} mg/L\\n`;\n  msg += `🌡️ ค่า pH: ${nextData.ph.toFixed(2)}\\n`;\n  \n  // เพิ่มส่วนที่หายไปจาก API\n  msg += `🔭 Secchi (ความโปร่งแสง): ${nextData.secchi.toFixed(2)} m\\n`;\n  msg += `🌫️ Turbidity (ความขุ่น): ${nextData.turbidity.toFixed(2)} NTU\\n`;\n  msg += `🧂 Salinity (ความเค็ม): ${nextData.salinity.toFixed(2)} ppt\\n`;\n  \n} else {\n  msg += `⚪ ไม่พบข้อมูลพยากรณ์ในระบบ\\n`;\n}\n\nmsg += `──────────────────\\n`;\nmsg += `📅 ข้อมูลนี้เป็นการพยากรณ์โดย AI`;\n\nreturn {\n  json: {\n    replyToken: $('Set Parameters').item.json.replyToken,\n    textMessageString: JSON.stringify(msg)\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        896
+      ],
+      "id": "69677193-25f0-457d-a0fc-8b6bc077bc0d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "https://predictvalue-api.onrender.com/forecast/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "station",
+              "value": "={{ $json.station }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -624,
+        944
+      ],
+      "id": "79b250f8-2ed9-4624-8624-0cd179df4718",
+      "name": "HTTP Request สำหรับ Forecast (พยากรณ์)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $json.replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": {{ $json.textMessageString }},\n      \"quickReply\": {\n        \"items\": [\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"🏠 หน้าแรก\", \"text\": \"หน้าแรก\" } },\n          { \"type\": \"action\", \"action\": { \"type\": \"message\", \"label\": \"🔮 พยากรณ์ต่อ\", \"text\": \"Forecast\" } }\n        ]\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -208,
+        880
+      ],
+      "id": "eab7db80-5103-48ee-9847-a7368095e2ed",
+      "name": "HTTP Request (Reply with Forecast)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kpKU5lY4RqyB0ylA",
+          "name": "Header Auth account 4"
+        }
+      }
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
         [
           {
-            "node": "Reply to LINE",
+            "node": "If",
             "type": "main",
             "index": 0
           }
         ]
       ]
+    },
+    "Set Parameters": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Summary Data": {
+      "main": [
+        [
+          {
+            "node": "Format Summary Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply with Text": {
+      "main": [
+        [
+          {
+            "node": "Send Menu (Quick Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Extract Station for Map",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is it Station + Year?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Station for Map": {
+      "main": [
+        [
+          {
+            "node": "Get Image PNG (Map)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image PNG (Map)": {
+      "main": [
+        [
+          {
+            "node": "Push Map Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Station for Year Ask": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Ask for Year)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it Station + Year?": {
+      "main": [
+        [
+          {
+            "node": "Set Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is it Station Only?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it Station Only?": {
+      "main": [
+        [
+          {
+            "node": "Set Station for Year Ask",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Menu (Quick Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Reply - Home",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Report Type",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply - AI (Instruction)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply - History",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply - Standards",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply - About",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Menu (Quick Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Menu (Quick Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Reply - Home",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is it AI Question?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it AI Question?": {
+      "main": [
+        [
+          {
+            "node": "Set AI Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is it History Request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set AI Prompt": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Reply with AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it History Request?": {
+      "main": [
+        [
+          {
+            "node": "Set History Vars",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set History Vars": {
+      "main": [
+        [
+          {
+            "node": "Create Year Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Year Items": {
+      "main": [
+        [
+          {
+            "node": "Get History Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get History Data": {
+      "main": [
+        [
+          {
+            "node": "Format History Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format History Message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply with Monthly Text": {
+      "main": [
+        [
+          {
+            "node": "Send Menu (Quick Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Summary Message": {
+      "main": [
+        [
+          {
+            "node": "Reply with Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Monthly Message": {
+      "main": [
+        [
+          {
+            "node": "Reply with Monthly Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Get Summary Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Monthly Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request สำหรับ Forecast (พยากรณ์)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Monthly Data": {
+      "main": [
+        [
+          {
+            "node": "Format Monthly Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request สำหรับ Forecast (พยากรณ์)": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Reply with Forecast)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request (Reply with Forecast)": {
+      "main": [
+        []
+      ]
     }
   },
-  "pinData": {},
-  "meta": {
-    "templateCredsSetup": []
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
   },
-  "active": true
+  "versionId": "cdcb404b-7627-480f-ae22-c39b6939c1df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d7561488fa9060b0bae8701c47ac745d92eb58d2f6e1947f9203c2f30c22814f"
+  },
+  "id": "d0OrbcWuFfXP3MPd",
+  "tags": []
 }
