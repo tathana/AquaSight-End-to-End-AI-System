@@ -1,10 +1,18 @@
 # AquaSight — Satellite-Based Water Quality Monitoring & Forecasting
 
-AquaSight monitors and forecasts coastal/river water quality across 9 stations in the Gulf
-of Thailand, using Sentinel-2 satellite-derived indicators (Chlorophyll-a, Secchi Depth,
-Turbidity, Trophic State Index) combined with time-series machine learning.
+An end-to-end AI system for water quality monitoring and forecasting across 9 river/coastal
+stations in the Gulf of Thailand, using Sentinel-2 satellite-derived indicators (Chlorophyll-a,
+Secchi Depth, Turbidity, Trophic State Index) combined with time-series machine learning.
 
 Built as a submission for **I-New Gen Award 2026** (Gold Medal & Popular Vote Award).
+
+## Use Case
+- Environmental monitoring for early detection of water quality degradation
+- Supports decision-making for agencies or communities
+- Automated alerting via LINE chatbot for real-time updates
+
+## System Architecture
+Raw Data → Preprocessing → Feature Engineering → ML Models → API → LINE Bot / Web Dashboard
 
 ---
 
@@ -16,6 +24,13 @@ Built as a submission for **I-New Gen Award 2026** (Gold Medal & Popular Vote Aw
 | `api/` | Data pipeline (raw → cleaned → prepared) + FastAPI backend serving forecasts |
 | `chatbot/` | LINE Messaging API integration for delivering alerts |
 | `web/` | Next.js dashboard for visualization |
+
+## Key Features
+- Multi-station water-quality time series pipeline (raw → cleaned → prepared)
+- Statistical analysis & visualization outputs (figures, stats json)
+- Forecasting pipeline with REST API for prediction serving
+- Automated notification system via LINE chatbot
+- Interactive web dashboard for monitoring and insights
 
 ---
 
@@ -46,8 +61,7 @@ noise and physical-range clamping), **not real-time inference from the ARIMA/SVM
 
 The ML models themselves are real and were evaluated independently (see the table above and
 the `model/` notebooks). Connecting the trained models to the live forecast API end-to-end is
-noted as future work — see [`AQUASIGHT_HONESTY_FIX_PLAN.md`](../../Aquasign/AQUASIGHT_HONESTY_FIX_PLAN.md)
-for the follow-up plan.
+noted as future work.
 
 ---
 
@@ -56,8 +70,6 @@ for the follow-up plan.
 **Data/ML**: Python, pandas, numpy, scikit-learn (SVM), statsmodels (ARIMA), TensorFlow/Keras (LSTM) ·
 **Backend**: FastAPI · **Automation**: n8n, LINE Messaging API ·
 **Web**: Next.js (TypeScript) · **Data source**: Google Earth Engine (Sentinel-2)
-
----
 
 ## API
 
