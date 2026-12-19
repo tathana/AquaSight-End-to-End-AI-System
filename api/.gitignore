@@ -17,3 +17,4 @@ Thumbs.db
 
 # Node
 node_modules/
+outputs/forecasts_mock_backup/
